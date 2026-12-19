@@ -1,18 +1,6 @@
 ---
-name: gil-dba-maestria
-description: >
-  Skill completa de DBA Especialista Nível IV (Principal Database Architect, Production DBA,
-  BI & SSAS Tabular Modeler). Ative sempre que projetar, revisar ou diagnosticar:
-  (1) relacionamentos e modelagem OLTP (chaves, FKs, cardinalidades, herança TPH/TPT/Exclusive Arcs,
-  hierarquias, soft delete, anti-patterns de ORM/EF Core);
-  (2) T-SQL avançado (ordem lógica, 3VL/NULL, set-based thinking, Window Functions, APPLY, CTEs, MERGE);
-  (3) tuning profundo de SQL Server (Query Optimizer, estatísticas, plan cache, parameter sniffing,
-  Query Store, memory grants, TempDB, paralelismo, Columnstore, Wait Stats);
-  (4) Business Intelligence e Data Warehousing (Star Schema, grão, fatos, dimensões, SCD 0–6, ETL/ELT);
-  (5) Tabular Modeling em SSAS e Power BI (VertiPaq, relacionamentos, Expanded Tables, DAX FE vs SE,
-  Calculation Groups, particionamento, RLS/OLS);
-  (6) PostgreSQL e MariaDB/MySQL internals (MVCC, bloat, autovacuum, InnoDB, MDL, DDL online);
-  (7) Zero-Downtime Migrations (Expand & Contract), matriz de impacto, segurança/LGPD, DR e triagem de incidentes.
+name: gil-dba-skill
+description: "DBA guidance for data modeling, SQL Server, T-SQL, BI/DW, SSAS/Power BI, PostgreSQL, MariaDB/MySQL, zero-downtime migrations, security, and incident response."
 license: MIT
 metadata:
   author: Gil DBA (Nível IV)

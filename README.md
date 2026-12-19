@@ -43,13 +43,13 @@ gil-dba-skill/
 ### No OpenBot
 1. Clone este repositório (ou baixe a pasta completa `gil-dba-skill/`).
 2. Copie a pasta para o diretório local de skills do seu agente **Gil** (`gil-dba`) no OpenBot (mantendo `SKILL.md` na raiz da pasta e `references/` no mesmo nível).
-3. No prompt do agente Gil, referencie a skill `gil-dba-maestria`.
+3. No prompt do agente Gil, referencie a skill `gil-dba-skill`.
 
 ### Em outras ferramentas compatíveis (`agentskills.io`)
 ```bash
-git clone https://github.com/<seu-usuario>/<seu-repo>.git ~/.agents/skills/gil-dba-maestria
+git clone https://github.com/gdspeixoto/gil-dba-skill.git ~/.agents/skills/gil-dba-skill
 ```
-*(Ou copie a pasta para `.claude/skills/gil-dba-maestria`, `.cursor/skills/gil-dba-maestria`, etc.)*
+*(Ou copie a pasta para `.claude/skills/gil-dba-skill`, `.cursor/skills/gil-dba-skill`, etc.)*
 
 ---
 
