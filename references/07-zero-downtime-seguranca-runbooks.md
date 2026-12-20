@@ -48,14 +48,16 @@ ALTER TABLE public.pedido DROP CONSTRAINT ck_pedido_status_not_null;
 #### SQL Server
 ```sql
 -- 1. Backfill em lotes (WHILE TOP 5000 + WAITFOR DELAY) até zero NULLs.
--- 2. Crie CHECK CONSTRAINT com WITH NOCHECK, depois habilite com CHECK CONSTRAINT.
+-- 2. Se usar WITH NOCHECK para instalar o guardrail sem validar o histórico,
+--    depois valide os dados existentes com WITH CHECK CHECK CONSTRAINT;
+--    considere o scan/lock dessa validação antes de executar.
 -- 3. Avalie se ALTER COLUMN ... NOT NULL exige janela ou Enterprise ONLINE;
 --    em tabelas gigantes onde ALTER COLUMN gera lock longo, mantenha CHECK (status IS NOT NULL)
 --    como proteção imediata (trusted constraint — usada pelo otimizador!) até a janela adequada.
 ```
 
 ### Regras de Backfill Seguro em Lotes
-- **Tamanho do lote:** tipicamente `1.000` a `5.000` linhas (no SQL Server, **sempre < 4.500** para evitar *Lock Escalation* para Table Lock!).
+- **Tamanho do lote:** comece pequeno e ajuste por duração, log/WAL, I/O, locks e lag. Não há limite universal seguro: lock escalation no SQL Server depende de locks, memória, configuração, particionamento e versão; lote abaixo de um número fixo não a impede nem garante ausência de bloqueio.
 - **Ordenação determinística por PK:** percorra por faixa de PK (`WHERE id > @last_id AND id <= @last_id + 5000`), nunca usando `OFFSET`.
 - **Throttling:** pausa curta (`100ms–500ms`) entre lotes + verificação de *Replication Lag* e espaço livre no Transaction Log/WAL.
 - **Checkpointing:** salve o último `id` processado para retomar de onde parou se precisar abortar.

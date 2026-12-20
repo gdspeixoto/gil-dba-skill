@@ -8,28 +8,28 @@ Este manual garante que **Gil (`gil-dba`)** atue com o mesmo rigor de engenharia
 
 ### 1. Internals Essenciais (MVCC, Bloat, HOT, Autovacuum e WAL)
 - **MVCC e Dead Tuples:** no PostgreSQL, um `UPDATE` cria uma **nova versão da tupla** e marca a antiga como morta (*dead tuple*). Sem `AUTOVACUUM` saudável, a tabela e seus índices sofrem **Bloat** (crescem sem parar e degradam scans/cache).
-- **HOT (Heap-Only Tuples):** se um `UPDATE` **não altera nenhuma coluna indexada** e há espaço livre na mesma página (8KB), o Postgres evita atualizar os índices! Em tabelas com muitos `UPDATE`s, configure `WITH (fillfactor = 80)` (ou `70`) para habilitar HOT updates massivos.
-- **Transaction ID (XID) Wraparound:** monitorar sempre `age(datfrozenxid)`. Se se aproximar de 2 bilhões, o Postgres **interrompe todas as escritas** para proteger os dados. `AUTOVACUUM` agressivo e `VACUUM FREEZE` previnem essa catástrofe.
-- **Tuning de Autovacuum por Tabela:** tabelas gigantes de alta escrita não devem esperar o padrão `20%` (`autovacuum_vacuum_scale_factor = 0.2`)! Ajuste por tabela (ex.: `autovacuum_vacuum_scale_factor = 0.01`, `autovacuum_vacuum_cost_limit = 1000`).
-- **Checkpoints e WAL:** configure `max_wal_size` generoso e `checkpoint_completion_target = 0.9` para espalhar escritas em disco e evitar picos de I/O.
-- **Memória:** `shared_buffers` (~25% da RAM, deixando espaço para o OS Page Cache); cuidado com `work_mem` alto demais porque é alocado **por operador de sort/hash por conexão** (com 200 conexões simultâneas, explode a RAM!).
-- **Connection Pooling (PgBouncer):** cada conexão Postgres é um processo de SO caro. Em workloads concorrentes, use **PgBouncer em modo `transaction`** (atenção: incompatível com `SET` de sessão persistente, advisory locks de sessão e prepared statements antigos — PgBouncer 1.21+ já suporta protocol-level prepared statements).
+- **HOT (Heap-Only Tuples):** pode evitar manutenção de índices quando um `UPDATE` não altera coluna indexada e a nova versão cabe na mesma página. `fillfactor` pode reservar espaço, mas reduz densidade e deve ser ajustado por tabela após medir taxa de HOT, tamanho e I/O.
+- **Transaction ID (XID) wraparound:** monitore idade de XIDs, progresso de vacuum/freeze, logs e limites da versão. O PostgreSQL pode entrar em proteção contra wraparound quando limites críticos se aproximam; não espere o limite nem trate “2 bilhões” como limiar operacional.
+- **Autovacuum:** os defaults usam thresholds e fatores de escala, além de regras específicas por versão/operação. Em tabelas grandes, um fator percentual pode atrasar manutenção. Calcule threshold efetivo, monitore dead tuples/XID age e ajuste por tabela com teste.
+- **Checkpoints e WAL:** dimensione `max_wal_size`, frequência e `checkpoint_completion_target` pelo volume, recovery time, storage e replicação. Mais WAL pode reduzir pressão de checkpoint, mas consome disco e aumenta trabalho de recuperação.
+- **Memória:** `shared_buffers` não tem percentual universal ideal. `work_mem` pode ser usado por vários operadores e sessões simultâneas; dimensione com concorrência, paralelismo e operações que realmente precisam dele, evitando elevar globalmente sem teste.
+- **Connection pooling (PgBouncer):** avalie pool por workload e modo. Em `transaction` pooling, não dependa de estado de sessão persistente; valide prepared statements e recursos conforme versão/configuração do PgBouncer e driver.
 
 ### 2. Escolha Cirúrgica de Índices no PostgreSQL
 | Tipo de Índice | Melhor Caso de Uso | Observação Crítica |
 | :--- | :--- | :--- |
-| **B-Tree** | Igualdade, faixas (`<`, `>`, `BETWEEN`), `ORDER BY`, `INCLUDE` (covering). | Padrão para 90% dos casos; deduplicação nativa desde PG 13. |
+| **B-Tree** | Igualdade, faixas (`<`, `>`, `BETWEEN`), ordenação e cobertura (`INCLUDE`, conforme versão). | Padrão versátil; deduplicação existe em versões recentes com limites de elegibilidade. |
 | **GIN** | `JSONB` (`@>`), arrays (`&&`), Full-Text Search (`tsvector`), `pg_trgm` (`ILIKE '%abc%'`). | Leitura excelente, **escrita mais custosa** (`fastupdate`). |
 | **GiST / SP-GiST** | PostGIS (geoespacial), ranges (`daterange`, `tstzrange`) e `EXCLUDE` constraints (impedir sobreposição de agendas/vigências!). | Essencial para integridade temporal avançada. |
-| **BRIN** | Tabelas gigantes (> 100M linhas) **append-only** correlacionadas fisicamente com tempo (`created_at`). | 100x–1000x menor que B-Tree! Inútil se os dados forem embaralhados. |
+| **BRIN** | Tabelas grandes cujos valores têm correlação física (ex.: ingestão temporal). | Compacto, mas potencialmente menos seletivo; efetividade depende de correlação, `pages_per_range` e workload. |
 | **Partial & Expression** | `WHERE deleted_at IS NULL`, `WHERE status = 'PENDENTE'`, `LOWER(email)`. | Reduz tamanho do índice e custo de escrita drasticamente. |
 
-> **Regra de ouro em produção:** **SEMPRE** use `CREATE INDEX CONCURRENTLY` e `DROP INDEX CONCURRENTLY` (lembrando que não rodam dentro de `BEGIN ... COMMIT` e que falha deixa índice marcado como `INVALID` — valide sempre em `pg_index.indisvalid`).
+> Em produção, avalie `CREATE/DROP INDEX CONCURRENTLY` para reduzir bloqueio de escrita quando suportado e adequado. Há custo/tempo adicionais, restrições transacionais e estados inválidos após falha; cheque a documentação da versão, monitore a operação e valide `pg_index.indisvalid`.
 
 ### 3. Concorrência e DDL Seguro no PostgreSQL (Fila de Locks!)
-Mesmo um `ALTER TABLE` de 1 milissegundo exige **`ACCESS EXCLUSIVE` lock**. Se houver uma query longa de relatório rodando, o `ALTER TABLE` fica na fila esperando — e **TODAS as novas queries (`SELECT`, `INSERT`, `UPDATE`) ficam travadas atrás dele**, derrubando a aplicação!
+O lock exigido por `ALTER TABLE` depende da suboperação e da versão; algumas mudanças requerem `ACCESS EXCLUSIVE`, outras locks menos restritivos. Um DDL aguardando lock pode criar fila atrás dele e ampliar impacto. Consulte o modo de lock documentado, use `lock_timeout` e observe sessões/fila antes da mudança.
 
-**Regra obrigatória em TODA migration PostgreSQL:**
+**Guardrail inicial para migration PostgreSQL (ajuste à janela e ao SLO):**
 ```sql
 SET lock_timeout = '3s';
 SET statement_timeout = '30s';
@@ -38,13 +38,13 @@ SET statement_timeout = '30s';
 ALTER TABLE public.pedido
     ADD CONSTRAINT fk_pedido_cliente
     FOREIGN KEY (cliente_id) REFERENCES public.cliente(id)
-    NOT VALID; -- adquire ACCESS EXCLUSIVE apenas por milissegundos (metadata-only)
+    NOT VALID; -- evita validar todas as linhas durante ADD; ainda requer lock de DDL
 
 -- Valida os dados existentes com SHARE UPDATE EXCLUSIVE (permite SELECT/INSERT/UPDATE/DELETE!)
 ALTER TABLE public.pedido
     VALIDATE CONSTRAINT fk_pedido_cliente;
 ```
-- **O que é metadata-only (sem table rewrite) no Postgres moderno (PG 11+):**
+- **Exemplos de operações que podem evitar table rewrite (confirme a versão e a expressão):**
   - `ADD COLUMN col tipo NULL` ou `ADD COLUMN col tipo DEFAULT <constante_nao_volatil>` → **rápido (sem rewrite)**.
   - Aumentar `VARCHAR(50)` → `VARCHAR(200)` ou `VARCHAR` → `TEXT` → **rápido**.
   - Mudar `INT` → `BIGINT` ou `NUMERIC(10,2)` → `NUMERIC(12,4)` → **REWRITE TOTAL + LOCK EXCLUSIVO** (exige *Expand & Contract*!).
@@ -84,21 +84,19 @@ LIMIT 20;
 ## PARTE B — MARIADB (10.6–11.x) & MYSQL (8.0–8.4)
 
 ### 1. Internals do InnoDB (Por Que PKs e Transações Importam Tanto)
-- **Clustered Primary Key:** a tabela **é** a B-Tree da chave primária. **Todo índice secundário armazena a PK inteira** como ponteiro!
-  - Se você usa `CHAR(36)` UUIDv4 como PK e tem 6 índices secundários, você multiplica o desperdício de espaço e destrói o **Buffer Pool** (alvo: Buffer Pool Hit Ratio > 99%).
-  - **Regra:** prefira `BIGINT UNSIGNED AUTO_INCREMENT` (ou `SEQUENCE` no MariaDB 10.3+) como PK clustered.
-- **Undo Logs & History List Length (HLL):** transações abertas por muito tempo (mesmo `SELECT` em `REPEATABLE READ`!) impedem o *Purge Thread* de limpar versões antigas → HLL explode e degrada **todas** as queries da instância.
+- **Clustered Primary Key:** no InnoDB, linhas são organizadas pela PK e índices secundários carregam a PK como localização. Chaves largas aumentam tamanho de todos os índices secundários e podem pressionar cache; quantifique o efeito no schema real.
+- **Undo Logs & History List Length (HLL):** transações de leitura longas sob MVCC podem reter versões e atrasar purge; monitore idade/transação, history list, undo e impacto antes de atribuir lentidão a uma sessão específica.
 - **Gap Locks & Next-Key Locks:** no isolamento padrão (`REPEATABLE READ`), InnoDB trava **lacunas entre registros** para evitar *phantom reads*, sendo a principal causa de deadlocks em escritas concorrentes. Avalie `READ COMMITTED` quando a lógica de aplicação não exigir *repeatable read* de sessão (reduz drasticamente *gap locks*!).
 
-### 2. Metadata Locks (MDL) — O Vilão #1 de DDL em MariaDB/MySQL
-Qualquer `ALTER TABLE` precisa adquirir **Metadata Lock (MDL)** exclusivo. Se houver uma query lenta ou transação aberta sem commit tocando aquela tabela, o `ALTER` fica em `Waiting for table metadata lock` — e **bloqueia todas as novas conexões** naquela tabela!
-- **Prevenção:** sempre configure `SET SESSION lock_wait_timeout = 5;` antes de DDL em produção e verifique transações abertas (`information_schema.innodb_trx`) antes de executar.
+### 2. Metadata Locks (MDL) em MariaDB/MySQL
+DDL solicita metadata locks compatíveis com a operação. Uma transação longa pode atrasar a aquisição; uma solicitação exclusiva pendente pode, conforme engine/versão, criar fila para operações posteriores na tabela.
+- Defina `lock_wait_timeout` de sessão como guardrail inicial quando apropriado; ele é distinto de `innodb_lock_wait_timeout`.
+- Inspecione sessões, transações abertas e metadata lock waits; confirme algoritmo/lock do DDL suportado pela versão, engine e tabela.
+- `ALGORITHM`/`LOCK` explícitos podem falhar se não suportados; não presuma fallback online seguro. Use teste em cópia e plano de rollback.
 
 ### 3. Diferenciais Exclusivos do MariaDB (Não Trate Como MySQL Antigo!)
-1. **DDL Online em Camadas (MariaDB 10.4–11.4+):**
-   - `ALGORITHM=INSTANT` (10.4+): mudanças de metadados (ex.: adicionar coluna no fim, alterar default, dropar coluna em versões recentes) em **microssegundos**.
-   - `ALGORITHM=COPY, LOCK=NONE` como padrão em reconstruções no **MariaDB 11.2+**: permite DML concorrente durante a cópia (lock breve apenas na troca final).
-   - Em versões anteriores ou tabelas massivas sob replicação/Galera, use `gh-ost` ou `pt-online-schema-change`.
+1. **DDL online:** disponibilidade de `INSTANT`, `INPLACE`, `COPY` e níveis de `LOCK` depende da operação exata, versão, engine, formato de linha e limitações do serviço. Consulte a matriz oficial e solicite comportamento explícito quando suportado; não presuma “online” nem duração curta.
+   - Ferramentas como `gh-ost`/`pt-online-schema-change` têm pré-requisitos, overhead e implicações de triggers/replicação; valide elegibilidade, lag, espaço e cutover antes de usar.
 2. **System-Versioned Tables (Temporal Tables nativas):**
    - `CREATE TABLE ... WITH SYSTEM VERSIONING` mantém histórico automático de `UPDATE`/`DELETE` sem triggers manuais! **Atenção:** o histórico cresce infinitamente — exija `PARTITION BY SYSTEM_TIME` com rotação ou rotina de `DELETE HISTORY`.
 3. **Sequences Nativas (`CREATE SEQUENCE` — MariaDB 10.3+):** mais flexíveis que `AUTO_INCREMENT` (compartilháveis entre tabelas).

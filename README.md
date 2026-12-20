@@ -17,6 +17,11 @@ Esta skill sintetiza práticas reais de engenharia de produção e os pilares do
 5. ***Tabular Modeling in Microsoft SQL Server Analysis Services* — Marco Russo & Alberto Ferrari** (Motor VertiPaq, Compressão, Relacionamentos 1:*, *Expanded Tables*, DAX FE vs SE, Calculation Groups, Particionamento/Refresh, RLS/OLS)
 6. **Internals Multi-SGBD** (PostgreSQL 13–18 e MariaDB 10.6–11.x / MySQL 8.x)
 7. **SRE de Dados & Governança** (Zero-Downtime Migrations *Expand & Contract*, Matriz de Impacto 8D, LGPD/RBAC, Backup/DR e Triagem de Incidentes)
+8. **Arquitetura & Internals** (*Designing Data-Intensive Applications*, *Database Internals* e fundamentos de sistemas distribuídos)
+9. **Performance SQL Multiengine** (índices, planos, seletividade, estatísticas, SARGability e tuning guiado por evidência)
+10. **Code Review & Antipatterns** (semântica SQL, concorrência, idempotência, segurança e revisão de schema)
+11. **Database Reliability Engineering** (SLI/SLO, observabilidade, capacidade, pooling, HA/DR e runbooks)
+12. **Fontes e Aprendizado Contínuo** (bibliografia, documentação oficial e cursos)
 
 ---
 
@@ -33,8 +38,23 @@ gil-dba-skill/
     ├── 04-bi-e-data-warehousing.md              # BI, Data Warehouse, Star Schema, SCD 0–6 e ETL/ELT
     ├── 05-tabular-ssas-vertipaq-dax.md          # Tabular Modeling (SSAS/Power BI), VertiPaq e DAX
     ├── 06-postgresql-e-mariadb-internals.md     # PostgreSQL e MariaDB/MySQL internals
-    └── 07-zero-downtime-seguranca-runbooks.md   # Zero-Downtime, LGPD/Segurança, DR e Triagem de Incidentes
+    ├── 07-zero-downtime-seguranca-runbooks.md   # Zero-Downtime, LGPD/Segurança, DR e Triagem de Incidentes
+    ├── 08-arquitetura-internals-distribuidos.md # Armazenamento, transações, replicação e sistemas distribuídos
+    ├── 09-sql-performance-indexacao.md          # Planos, índices, estatísticas e protocolo de tuning
+    ├── 10-sql-antipatterns-e-code-review.md     # Semântica, antipatterns e checklist de revisão
+    ├── 11-dbre-confiabilidade-capacidade.md     # SLO, observabilidade, capacidade, HA/DR e automação
+    └── 12-bibliografia-e-fontes.md              # Livros, documentação oficial e trilha de aprendizado
 ```
+
+### Princípios de operação
+
+- **Evidência antes de prescrição:** plano real, métricas, waits/locks e estatísticas sustentam diagnóstico; sem eles, declare hipótese e teste.
+- **Índice junto da query:** avalie leitura, escrita, armazenamento, manutenção e distribuição do workload.
+- **Dados sobrevivem ao código:** preserve integridade e compatibilidade enquanto versões antigas e novas coexistem.
+- **DBRE com guardrails:** habilite mudanças seguras por automação, visibilidade, limites e rollback — não por veto sem análise.
+- **Recuperação comprovada:** backup só é considerado recuperável após restore isolado, validado e cronometrado.
+
+As ideias atribuídas a autores são sintetizadas em palavras próprias. A documentação oficial da versão da engine tem prioridade para sintaxe, limites e garantias.
 
 ---
 

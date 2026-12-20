@@ -173,9 +173,13 @@ WHERE criado_em >= '2026-12-19T00:00:00'
 - **Formato literal seguro de data no T-SQL:** use sempre ISO 8601 sem ambiguidade de idioma/DATEFORMAT: `'YYYYMMDD'` (para `DATE`) ou `'YYYY-MM-DDThh:mm:ss'` (com `T` no meio, para `DATETIME`/`DATETIME2`).
 
 ### 5.2 Armadilhas do `MERGE` no SQL Server
-O comando `MERGE` é elegante, mas possui armadilhas documentadas no SQL Server (incluindo *race conditions* de violação de PK sob concorrência se usado sem `WITH (HOLDLOCK)`):
-- Se usar `MERGE` em concorrência, **sempre** coloque `MERGE dbo.destino WITH (HOLDLOCK) AS tgt ...`.
-- Em sistemas transacionais críticos de altíssima concorrência, frequentemente um padrão explícito dentro de transação (`UPDATE` com `UPDLOCK, HOLDLOCK` seguido de `INSERT` se `@@ROWCOUNT = 0`) é mais previsível e fácil de depurar.
+`MERGE` combina operações, mas sua correção e desempenho dependem da versão, do desenho e do padrão concorrente. `HOLDLOCK` pode fechar uma janela de corrida em padrões específicos; **não é correção universal nem substitui uma constraint `UNIQUE`**.
+
+- Antes de usar, consulte documentação/known issues da versão e teste duplicatas concorrentes, triggers, concorrência e planos.
+- Garanta uma chave `UNIQUE` que proteja o invariante mesmo com sessões concorrentes.
+- Para upsert crítico, considere uma transação explícita com estratégia de lock apropriada ou operação condicional; capture conflito/duplicata e defina retry idempotente.
+- Escolha hints (`UPDLOCK`, `HOLDLOCK`, isolation level) com base no plano e no lock esperado. Hints mudam concorrência e podem introduzir espera/deadlock.
+- Não substitua `MERGE` por `UPDATE` seguido de `INSERT` sem proteger atomicamente o intervalo entre as operações.
 
 ### 5.3 CTEs: Mito da Materialização
 - No SQL Server (e no PostgreSQL 12+ por padrão quando não especificado `MATERIALIZED`), **uma CTE NÃO materializa o resultado em memória/TempDB** — ela é expandida inline como uma *view* temporária.

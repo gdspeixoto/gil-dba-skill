@@ -9,11 +9,11 @@ Este manual é o núcleo de engenharia relacional do **Gil (`gil-dba`)**. A qual
 1. **Integridade pertence ao SGBD, nunca só à aplicação:**
    - APIs mudam, scripts de carga rodam por fora, jobs falham e duas requisições concorrentes passam pela validação do C#/EF Core ao mesmo tempo. Só `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE` e `CHECK` no banco garantem invariantes reais sob concorrência.
 2. **Tipos, tamanhos e collations idênticos entre PK e FK:**
-   - Se `clientes.id` é `BIGINT`, toda `cliente_id` filha deve ser `BIGINT` (nunca `INT` ou `VARCHAR`).
-   - Em chaves texto (evite-as quando possível), tipo (`VARCHAR` vs `NVARCHAR`), tamanho e `COLLATE` devem ser idênticos — divergência gera **`CONVERT_IMPLICIT`** e impede *Index Seek*.
+    - Mantenha tipos de PK/FK compatíveis; usar o mesmo tipo e atributos é o padrão mais seguro. Divergências podem exigir conversão, impedir uso eficiente de índice ou até inviabilizar a constraint, conforme a engine.
+    - Em chaves texto, confirme tipo, tamanho, charset/collation e semântica de comparação. Divergências podem gerar conversões ou incompatibilidade; valide no plano e na documentação da engine.
 3. **Nulabilidade semântica:**
-   - FK `NOT NULL` = relacionamento **obrigatório** (`1..1` do lado pai).
-   - FK `NULL` = relacionamento **opcional** (`0..1` do lado pai). Nunca use valores mágicos (`0`, `-1`, `'N/A'`) em OLTP para driblar `NOT NULL` em FK (isso pertence apenas a Dimensões de Data Warehouse!).
+    - FK `NOT NULL` obriga cada linha filha a referenciar uma linha pai existente: cardinalidade filha→pai `1`. Isso não obriga cada pai a ter filho; pai→filho continua `0..N`, ou `0..1` se houver unicidade na FK.
+    - FK nullable permite que uma linha filha não tenha pai (`0..1` filha→pai). Nunca use valores mágicos (`0`, `-1`, `'N/A'`) em OLTP para driblar `NOT NULL` em FK (isso pertence apenas a padrões explícitos de dimensão no DW).
 
 ---
 
@@ -37,10 +37,24 @@ INNER JOIN sys.foreign_key_columns AS fkc
     ON fk.object_id = fkc.constraint_object_id
 WHERE NOT EXISTS (
     SELECT 1
-    FROM sys.index_columns AS ic
-    WHERE ic.object_id = fkc.parent_object_id
-      AND ic.column_id = fkc.parent_column_id
-      AND ic.key_ordinal = fkc.constraint_column_id
+    FROM sys.indexes AS i
+    WHERE i.object_id = fk.parent_object_id
+      AND i.is_disabled = 0
+      AND i.is_hypothetical = 0
+      AND i.has_filter = 0
+      AND NOT EXISTS (
+          SELECT 1
+          FROM sys.foreign_key_columns AS expected
+          WHERE expected.constraint_object_id = fk.object_id
+            AND NOT EXISTS (
+                SELECT 1
+                FROM sys.index_columns AS ic
+                WHERE ic.object_id = i.object_id
+                  AND ic.index_id = i.index_id
+                  AND ic.column_id = expected.parent_column_id
+                  AND ic.key_ordinal = expected.constraint_column_id
+            )
+      )
 )
 ORDER BY schema_name, child_table, fk_name;
 ```
@@ -58,7 +72,14 @@ WHERE c.contype = 'f'
       FROM pg_index AS i
       WHERE i.indrelid = c.conrelid
         AND i.indisvalid
-        AND (i.indkey::smallint[])[0:array_length(c.conkey, 1) - 1] = c.conkey
+        AND i.indisready
+        AND i.indpred IS NULL
+        AND i.indnkeyatts >= cardinality(c.conkey)
+        AND NOT EXISTS (
+            SELECT 1
+            FROM unnest(c.conkey) WITH ORDINALITY AS fk(attnum, ord)
+            WHERE i.indkey[fk.ord - 1] <> fk.attnum
+        )
   )
 ORDER BY child_table::text, fk_name;
 ```
@@ -71,9 +92,9 @@ Em **SQL Server** e **MariaDB/MySQL (InnoDB)**, a chave primária *Clustered* é
 
 | Tipo de PK | Prós | Riscos / Contras | Quando Usar |
 | :--- | :--- | :--- | :--- |
-| **`INT` / `BIGINT IDENTITY` (ou `GENERATED ALWAYS AS IDENTITY`)** | 4 ou 8 bytes; inserção sequencial (zero page splits); excelente densidade em Buffer Pool e índices secundários. | Não é gerável offline antes do insert; não deve ser exposta crua em URLs públicas se houver risco de enumeração (exponha um `public_id` separado com índice `UNIQUE` se necessário). | **Padrão ouro para OLTP** (especialmente `BIGINT` para tabelas transacionais/eventos). |
+| **`INT` / `BIGINT IDENTITY` (ou identidade equivalente)** | 4 ou 8 bytes; chave estreita e inserção tipicamente crescente, o que pode favorecer localidade de páginas. | Não é gerável offline antes do insert; inserção no extremo direito pode causar contenção; page splits e cache dependem de engine/workload. Não exponha crua em URLs se enumeração for risco. | Forte candidato OLTP quando a chave substituta atende ao domínio e à escala prevista; não é padrão universal. |
 | **`UUIDv7` / `NEWSEQUENTIALID()`** | 16 bytes; ordenável temporalmente (evita fragmentação severa de B-Tree); gerável na aplicação/distribuído. | 2x maior que `BIGINT` em toda FK e índice secundário; no SQL Server `UNIQUEIDENTIFIER` tem ordenação especial de bytes (usar `NEWSEQUENTIALID()` ou mapeamento adequado). | Sistemas distribuídos, offline-first ou sincronização multi-região. |
-| **`UUIDv4` (aleatório — `NEWID()` / `gen_random_uuid()`)** | Fácil de gerar na app. | **Catastrófico como Clustered PK** em alta escrita: page splits constantes, fragmentação > 70%, explosão de I/O e Transaction Log/WAL. | **Evite como Clustered PK.** Se exigido por contrato externo, mantenha `BIGINT` como Clustered PK e `UUIDv4` como `UNIQUE NONCLUSTERED`. |
+| **`UUIDv4` (aleatório — função conforme a engine)** | Fácil de gerar em vários nós sem coordenação central. | Chave maior e distribuição aleatória podem aumentar páginas tocadas, splits e custo de cache/escrita em índices ordenados; magnitude depende da engine e workload. | Meça o impacto. Se necessário, separe chave interna estreita de identificador público ou avalie UUID ordenável, respeitando semântica e risco de previsibilidade. |
 | **Chave Natural (ex.: CPF, CNPJ, Código)** | Sem join extra para exibir código. | Muda ao longo do tempo (erros de digitação, fusões, formatos); larga (strings); exige `ON UPDATE CASCADE` perigoso. | Apenas em tabelas de domínio estáticas e imutáveis (ex.: código ISO-3166 `BR`, moeda `BRL`). |
 
 ---

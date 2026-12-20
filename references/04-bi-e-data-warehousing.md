@@ -6,7 +6,7 @@ Este manual define os padrões de **Nível IV** para arquitetura de **Business I
 
 ## 1. Separação OLTP vs OLAP & Arquitetura em Camadas
 
-**Regra absoluta:** nunca conecte dashboards analíticos pesados diretamente ao banco OLTP transacional de produção (causa contenção de Buffer Pool, bloqueios e degradação do sistema operacional).
+**Padrão recomendado:** não deixe consultas analíticas pesadas e imprevisíveis competir sem controle com o OLTP crítico. Prefira DW/replica/camada analítica quando o volume ou SLO justificar; para consultas leves e governadas, valide impacto, isolamento, limites e capacidade antes de proibir acesso direto.
 
 ### Arquitetura em 3 Camadas (DW / Medallion)
 1. **Camada Staging / Landing (Bronze):**

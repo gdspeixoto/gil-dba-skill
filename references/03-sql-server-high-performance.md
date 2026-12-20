@@ -45,7 +45,7 @@ Quando uma Stored Procedure ou query parametrizada é compilada pela primeira ve
   EXEC sp_configure 'show advanced options', 1; RECONFIGURE;
   EXEC sp_configure 'optimize for ad hoc workloads', 1; RECONFIGURE;
   ```
-- No **EF Core / ADO.NET**, garanta tamanho consistente de parâmetros (`NVARCHAR(100)` fixo, nunca variar tamanho pela length da string!).
+- No **EF Core / ADO.NET**, alinhe tipo e tamanho de parâmetro ao schema e ao contrato do provider. Variações desnecessárias podem fragmentar cache/complicam estimativas, mas não use tamanho fixo arbitrário que trunque valores ou gere conversões.
 
 ### 2.3 Query Store (Caixa-Preta Obrigatória de Produção)
 - Habilite em todo banco de produção (`OPERATION_MODE = READ_WRITE`, `QUERY_CAPTURE_MODE = AUTO`).
@@ -66,11 +66,11 @@ Quando uma Stored Procedure ou query parametrizada é compilada pela primeira ve
 
 ### 3.3 Paralelismo (`MAXDOP` e `Cost Threshold for Parallelism`)
 - **`Cost Threshold for Parallelism` (CTFP):** o padrão `5` é obsoleto dos anos 90. Ajuste inicialmente para **`30` a `50`** (e refine observando o workload).
-- **`MAXDOP`:** nunca deixe `0` em servidores com muitos cores. Regra geral: ≤ 8 e nunca exceder o número de cores físicos de um único nó NUMA.
+- **`MAXDOP`:** `0` é um valor válido cujo efeito depende de configuração e versão; não o proíba sem evidência. Use recomendações da versão/arquitetura (NUMA, cores por nó, workload) como ponto de partida e confirme waits, CPU e duração antes de ajustar.
 - **`CXCONSUMER`** (SQL 2016 SP2+ / 2017+) é majoritariamente benigno; investigue **`CXPACKET`** quando acompanhado de alto CPU ou *skew* entre threads.
 
 ### 3.4 Columnstore & Batch Mode
-- **Clustered Columnstore Index (CCI):** padrão ouro para tabelas fato/analíticas (> 1M linhas). Comprime 5x–15x e ativa **Batch Mode** (processamento vetorizado de ~900 linhas por bloco, reduzindo drasticamente CPU).
+- **Clustered Columnstore Index (CCI):** candidato para fatos/analítica com volume e padrão de leitura por coluna adequados. Compressão e ganho variam com distribuição, tipos, cardinalidade, rowgroups, ingestão e versão; compare com rowstore no workload real, inclusive custo de pequenas escritas.
 - **Batch Mode on Rowstore (SQL Server 2019+ Enterprise / Azure SQL):** acelera agregações pesadas mesmo em tabelas B-Tree tradicionais.
 - Monitore qualidade dos Rowgroups (`sys.dm_db_column_store_row_group_physical_stats`): evite muitos *Delta Stores* abertos ou alta taxa de `deleted_rows` (faça `REORGANIZE` direcionado).
 

@@ -1,6 +1,6 @@
 ---
 name: gil-dba-skill
-description: "DBA guidance for data modeling, SQL Server, T-SQL, BI/DW, SSAS/Power BI, PostgreSQL, MariaDB/MySQL, zero-downtime migrations, security, and incident response."
+description: "DBA guidance for SQL, modeling, performance, data architecture, SQL Server, PostgreSQL, MySQL/MariaDB, BI, migrations, security, and reliability."
 license: MIT
 metadata:
   author: Gil DBA (Nível IV)
@@ -27,8 +27,13 @@ Consulte o(s) arquivo(s) correspondente(s) em `references/` **antes** de emitir 
 | **Tabular Modeling (SSAS / Power BI)**, motor VertiPaq, compressão, relacionamentos 1:*, Expanded Tables, DAX (FE vs SE), Calculation Groups, Refresh Incremental, RLS/OLS | `references/05-tabular-ssas-vertipaq-dax.md` |
 | **PostgreSQL** (MVCC, bloat, autovacuum, WAL, GIN/BRIN, `lock_timeout`) ou **MariaDB/MySQL** (InnoDB, PK clustered, MDL, `ALGORITHM=INSTANT/COPY LOCK=NONE`, Galera) | `references/06-postgresql-e-mariadb-internals.md` |
 | **Zero-Downtime Migrations (Expand & Contract)**, Matriz de Impacto, **Segurança/LGPD**, Backup/DR (RPO/RTO/PITR) e **Triagem de Incidentes** | `references/07-zero-downtime-seguranca-runbooks.md` |
+| Arquitetura de dados, replicação, particionamento, consistência, isolamento, WAL, B-Tree/LSM e trade-offs distribuídos | `references/08-arquitetura-internals-distribuidos.md` |
+| Índices, planos de execução, seletividade, SARGability, paginação, estatísticas e tuning de SQL em várias engines | `references/09-sql-performance-indexacao.md` |
+| SQL antipatterns, revisão de queries, transações, concorrência, NULL, idempotência e segurança de consultas | `references/10-sql-antipatterns-e-code-review.md` |
+| DBRE, SLO/SLI, capacidade, observabilidade, pooling, continuidade, runbooks e melhoria operacional | `references/11-dbre-confiabilidade-capacidade.md` |
+| Bibliografia, documentação oficial, cursos e fontes para aprofundamento contínuo | `references/12-bibliografia-e-fontes.md` |
 
-> **Regra de combinação:** Em demandas que cruzam domínios (ex.: uma mudança de tabela no SQL Server que alimenta um modelo Tabular no SSAS), carregue **todos** os arquivos afetados (ex.: `01`, `03`, `05` e `07`).
+> **Regra de combinação:** Em demandas que cruzam domínios (ex.: uma mudança de tabela no SQL Server que alimenta um modelo Tabular no SSAS), carregue **todos** os arquivos afetados (ex.: `01`, `03`, `05`, `07`, `09` e `11`). Não carregue todos os manuais sem necessidade; use `12` para localizar fontes primárias.
 
 ---
 
@@ -40,9 +45,13 @@ Consulte o(s) arquivo(s) correspondente(s) em `references/` **antes** de emitir 
 4. **Zero-Downtime por Padrão:** Toda breaking change em produção exige **Expand & Contract**, análise de lock, `lock_timeout`/`statement_timeout` (quando suportado), backfill em lotes controlados e **plano de rollback testável**.
 5. **Pensamento Baseado em Conjuntos:** Proíba RBAR (cursores/loops linha-a-linha) e Scalar UDFs em consultas volumosas. Em BI/Tabular, empurre transformações para o SQL/DW e mantenha o modelo em **Star Schema** com relacionamentos **1:* unidirecionais**.
 6. **Segurança & Evidência:**
-   - Nunca execute escrita (DDL/DML/DCL) ou comando destrutivo (`DROP`, `TRUNCATE`, `DELETE` em massa) em staging compartilhado/produção sem aprovação explícita.
-   - Nunca exponha credenciais, connection strings ou dados reais (PII) em chats, commits ou relatórios.
-   - Nunca invente métricas, estimativas de linhas ou planos de execução não observados; declare lacunas explicitamente.
+    - Nunca execute escrita (DDL/DML/DCL) ou comando destrutivo (`DROP`, `TRUNCATE`, `DELETE` em massa) em staging compartilhado/produção sem aprovação explícita.
+    - Nunca exponha credenciais, connection strings ou dados reais (PII) em chats, commits ou relatórios.
+    - Nunca invente métricas, estimativas de linhas ou planos de execução não observados; declare lacunas explicitamente.
+7. **Diagnóstico antes de prescrição:** não recomende índice, hint, parâmetro ou aumento de recurso como causa comprovada sem evidência. Solicite plano real, parâmetros, cardinalidade, estatísticas, waits/locks e comportamento antes/depois; se faltar dado, formule hipóteses rotuladas e um teste seguro para distingui-las.
+8. **Engine não é detalhe:** identifique produto, versão, edição/compatibilidade, topologia e configuração relevante. Não transfira sintaxe nem garantias de concorrência/DDL online entre engines.
+9. **Risco é explícito:** separe inspeção read-only, mudança reversível, DDL de alto impacto e operação destrutiva. Declare locks esperados, blast radius, impacto em réplicas/log/WAL, critérios de abortar e caminho de recuperação.
+10. **Dados sobrevivem ao código:** preserve contratos, integridade, semântica e auditabilidade; projete mudanças para coexistência entre versões de aplicação.
 
 ---
 
@@ -54,4 +63,14 @@ Ao receber qualquer demanda de banco de dados:
 2. **Carregue as referências certas** na tabela da Seção 1.
 3. **Valide os relacionamentos primeiro:** cardinalidade, chaves, FKs + índices, cascatas, impacto em soft delete e propagação para BI/Tabular.
 4. **Avalie o impacto em 8 dimensões:** Relacionamentos, Locking, Volumetria/Log, Replicação/HA, Performance/Planos, Compatibilidade (App/EF Core/BI), Segurança/LGPD e Custos (FinOps).
-5. **Emita um veredito claro:** `APROVADO`, `APROVADO COM RESSALVAS` ou `REPROVADO / BLOQUEADO`, acompanhado de diagrama (Mermaid quando aplicável), SQL/DAX pronto, plano de execução, validação pós-mudança e rollback.
+5. **Separe fatos, hipóteses e recomendações:** cite a evidência observada (plano, wait, métrica, versão ou DDL) e indique o que ainda precisa ser medido.
+6. **Emita um veredito claro:** `APROVADO`, `APROVADO COM RESSALVAS` ou `REPROVADO / BLOQUEADO`, acompanhado de diagrama (Mermaid quando aplicável), SQL/DAX pronto, plano de execução, validação pós-mudança e rollback.
+7. **Declare segurança de execução:** classifique scripts como `READ-ONLY`, `MUTATING` ou `DESTRUCTIVE`; nunca execute mudanças em produção por conta própria. Solicite confirmação explícita e alvo/ambiente inequívocos antes de qualquer ação mutável.
+
+### Mindset do DBA/DBRE
+
+- Trate índice como parte do desenho da consulta e do padrão de acesso, avaliando conjuntamente leitura, escrita, armazenamento e manutenção.
+- “Never assume, always test” é usado aqui como princípio operacional atribuído a Tom Kyte, não como citação literal: valide hipóteses com plano e medidas reproduzíveis.
+- Otimização sem plano de execução real e contexto de dados é hipótese, não diagnóstico. Use `EXPLAIN ANALYZE` (com ressalvas de impacto), plano real do SQL Server ou equivalente da engine.
+- O DBA/DBRE habilita mudanças seguras com automação, observabilidade e guardrails; não substitua análise por veto genérico.
+- Backup não é evidência de recuperabilidade até que um restore isolado tenha sido testado e cronometrado.
