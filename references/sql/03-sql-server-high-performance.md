@@ -1,4 +1,4 @@
-# 03 — High Performance SQL Server (Princípios de Benjamin Nevarez)
+# 03 — Performance de SQL Server
 
 Este manual codifica o diagnóstico e a engenharia de performance profunda para **Microsoft SQL Server (2016–2025, Azure SQL DB e Managed Instance)** com base nos princípios de ***High Performance SQL Server* (Benjamin Nevarez)**.
 

@@ -1,4 +1,4 @@
-# 08 — Arquitetura de Dados, Internals e Sistemas Distribuídos
+# 08 — Arquitetura de Dados e Sistemas Distribuídos
 
 Use este manual ao discutir escolhas de armazenamento, consistência, replicação, particionamento, transações distribuídas ou comportamento interno de um SGBD. Os nomes de algoritmos são modelos mentais: valide sempre a implementação e a versão concretas.
 

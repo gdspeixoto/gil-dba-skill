@@ -1,4 +1,4 @@
-# 04 — Business Intelligence & Data Warehousing (Arquitetura Dimensional)
+# 04 — Business Intelligence e Data Warehousing
 
 Este manual define os padrões de **Nível IV** para arquitetura de **Business Intelligence (BI)**, **Data Warehousing (DW)** e pipelines **ETL/ELT**, fundamentados na metodologia dimensional de **Ralph Kimball** e práticas modernas de engenharia analítica.
 
@@ -15,7 +15,23 @@ Este manual define os padrões de **Nível IV** para arquitetura de **Business I
 2. **Camada Integration / ODS (Silver):**
    - Limpeza, padronização de tipos, conversão de fuso horário, deduplicação, validação de qualidade de dados e resolução de chaves entre múltiplas fontes.
 3. **Camada Presentation / Dimensional (Gold — Data Marts):**
-   - **Star Schema** rigoroso, pronto para consumo direto por **SSAS Tabular / Power BI**, ferramentas de BI ou SQL analítico.
+    - **Star Schema** rigoroso, pronto para consumo direto por **SSAS Tabular / Power BI**, ferramentas de BI ou SQL analítico.
+
+### BI como cadeia de decisão
+
+Trate BI como uma cadeia de valor, não como sinônimo de dashboard:
+
+```text
+fontes operacionais → integração e qualidade → DW/Data Mart
+→ modelo semântico/OLAP ou análise avançada → visualização
+→ decisão e ação → feedback sobre resultado
+```
+
+- Comece pelas decisões e perguntas do negócio. Para cada métrica, registre definição, owner, grão, filtros, calendário, fonte, frequência de atualização, latência aceitável e regras de acesso.
+- Use **dado → informação → conhecimento → decisão** como modelo mental: dados precisam de contexto, semântica e qualidade para sustentar uma decisão. Isso não prova causalidade nem garante que uma visualização levará à ação correta.
+- Separe **ODS** (integração operacional atual, normalmente sem modelo dimensional) de **DW** (histórico integrado organizado para análise) e **Data Mart** (recorte analítico de escopo/consumidores definidos). Não use esses termos como nomes intercambiáveis para qualquer banco.
+- Diferencie OLAP (consulta e agregação dimensional) de mineração/modelagem preditiva. Padrão estatístico ou correlação não é evidência causal; documente população, período, features, validação e limites de uso do modelo.
+- Governança, definição compartilhada de indicadores, acesso e adoção dos usuários fazem parte da arquitetura. Escolher ferramenta antes de resolver semântica e ownership não corrige dados incoerentes.
 
 ---
 
@@ -81,3 +97,22 @@ O **grão** define exatamente o que representa **uma única linha** na tabela fa
 3. **Late-Arriving Dimensions:** se chegar um fato referenciando um cliente que ainda não veio no cadastro, crie um **membro inferido (*inferred member*)** na dimensão com `fl_inferido = 1` para não rejeitar nem travar o fato; quando o cadastro real chegar, atualize o membro inferido (Tipo 1).
 4. **Late-Arriving Facts:** ao receber um fato atrasado de meses atrás, busque a `sk` da dimensão SCD Tipo 2 **vigente na data do evento** (`data_evento BETWEEN vigencia_inicio AND vigencia_fim`), não a linha `fl_atual = 1`!
 5. **Auditoria e Reconciliação:** toda carga deve validar contagem de linhas e soma de valores-chave (*control totals*) entre Origem → Silver → Gold.
+
+### 5.1 Contrato de qualidade e linhagem
+
+- Preserve origem, instante de extração, instante de processamento, batch/run ID e watermark necessários para rastrear/reprocessar cada lote.
+- Defina checagens por conjunto: unicidade, integridade referencial, valores permitidos, completude, freshness e reconciliação financeira/operacional.
+- Diferencie dado ausente, desconhecido, não aplicável e inválido. Não transforme erro em valor padrão silenciosamente; registre regra, volume afetado e destino de quarentena.
+- Faça reconciliação por janela, fonte e grão. Uma contagem total igual não prova que os registros e valores corretos chegaram.
+- Trate correções tardias e reprocessamentos como parte do contrato: watermark precisa permitir retomada sem perda nem duplicação, com política para updates/deletes da origem.
+- Alerte por atraso, falha e anomalia com owner e runbook; não envie toda linha inválida para logs sem redaction de dados sensíveis.
+
+### 5.2 Aceitação orientada ao uso
+
+Antes de publicar um Data Mart ou indicador, valide com usuários responsáveis:
+
+1. Pergunta de negócio, definição do indicador e nível de detalhe esperado.
+2. Valores reconciliados com a fonte e casos de borda conhecidos.
+3. Freshness, histórico, filtros, fuso horário e tratamento de late-arriving data.
+4. Permissões (incluindo RLS/OLS quando aplicável), classificação e proteção de PII.
+5. Responsável por alertas, mudanças de definição, descontinuação e comunicação.

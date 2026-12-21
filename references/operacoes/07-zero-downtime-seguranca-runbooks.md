@@ -1,4 +1,4 @@
-# 07 — Zero-Downtime Migrations, Segurança/LGPD, DR & Runbooks de Incidentes
+# 07 — Migrations Seguras, Segurança, DR e Incidentes
 
 Este manual cobre a operação de **SRE de Dados (Nível IV)**: evoluir bancos de dados em produção sem indisponibilidade, blindar segurança/LGPD, garantir recuperabilidade real (DR) e conduzir triagem cirúrgica de incidentes.
 

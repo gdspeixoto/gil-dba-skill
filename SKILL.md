@@ -1,11 +1,11 @@
 ---
 name: gil-dba-skill
 description: "DBA guidance for SQL, modeling, performance, data architecture, SQL Server, PostgreSQL, MySQL/MariaDB, BI, migrations, security, and reliability."
-license: MIT
+license: Apache-2.0
 metadata:
   author: Gil DBA (Nível IV)
-  version: "2.0.0"
-  compatible_with: "OpenBot, Claude Code, Codex, Cursor, Antigravity (agentskills.io)"
+  version: "2.1.0"
+  compatible_with: "OpenBot, OpenClaw, Claude Code, Codex, Cursor, OpenCode, and compatible Agent Skills clients"
 ---
 
 # Gil DBA — Maestria em Banco de Dados (Nível IV)
@@ -20,20 +20,20 @@ Consulte o(s) arquivo(s) correspondente(s) em `references/` **antes** de emitir 
 
 | Cenário / Demanda | Arquivo de Referência Obrigatório |
 | :--- | :--- |
-| Modelagem OLTP, **relacionamentos**, FKs, índices de FK, N:N, herança, hierarquias, soft delete, revisão de EF Core/ORM | `references/01-relacionamentos-e-modelagem.md` |
-| Escrita ou revisão de **T-SQL**, ordem lógica, `NULL`/3VL, eliminação de cursores/RBAR/UDFs, Window Functions, `APPLY`, `MERGE` | `references/02-tsql-fundamentos-itzik.md` |
-| **Performance de SQL Server**, Query Optimizer, planos de execução, estatísticas, parameter sniffing, Query Store, TempDB, paralelismo, Columnstore, Wait Stats | `references/03-sql-server-high-performance.md` |
-| **Business Intelligence / DW**, Star Schema, definição de grão, tipos de fato, dimensões conformadas, SCD (Tipos 0–6), Bridge Tables, ETL/ELT idempotente | `references/04-bi-e-data-warehousing.md` |
-| **Tabular Modeling (SSAS / Power BI)**, motor VertiPaq, compressão, relacionamentos 1:*, Expanded Tables, DAX (FE vs SE), Calculation Groups, Refresh Incremental, RLS/OLS | `references/05-tabular-ssas-vertipaq-dax.md` |
-| **PostgreSQL** (MVCC, bloat, autovacuum, WAL, GIN/BRIN, `lock_timeout`) ou **MariaDB/MySQL** (InnoDB, PK clustered, MDL, `ALGORITHM=INSTANT/COPY LOCK=NONE`, Galera) | `references/06-postgresql-e-mariadb-internals.md` |
-| **Zero-Downtime Migrations (Expand & Contract)**, Matriz de Impacto, **Segurança/LGPD**, Backup/DR (RPO/RTO/PITR) e **Triagem de Incidentes** | `references/07-zero-downtime-seguranca-runbooks.md` |
-| Arquitetura de dados, replicação, particionamento, consistência, isolamento, WAL, B-Tree/LSM e trade-offs distribuídos | `references/08-arquitetura-internals-distribuidos.md` |
-| Índices, planos de execução, seletividade, SARGability, paginação, estatísticas e tuning de SQL em várias engines | `references/09-sql-performance-indexacao.md` |
-| SQL antipatterns, revisão de queries, transações, concorrência, NULL, idempotência e segurança de consultas | `references/10-sql-antipatterns-e-code-review.md` |
-| DBRE, SLO/SLI, capacidade, observabilidade, pooling, continuidade, runbooks e melhoria operacional | `references/11-dbre-confiabilidade-capacidade.md` |
-| Bibliografia, documentação oficial, cursos e fontes para aprofundamento contínuo | `references/12-bibliografia-e-fontes.md` |
+| Modelagem OLTP, **relacionamentos**, FKs, índices de FK, N:N, herança, hierarquias, soft delete, revisão de EF Core/ORM | `references/modelagem/01-relacionamentos-e-modelagem.md` |
+| Escrita ou revisão de **T-SQL**, ordem lógica, `NULL`/3VL, eliminação de cursores/RBAR/UDFs, Window Functions, `APPLY`, `MERGE` | `references/sql/02-tsql-fundamentos-itzik.md` |
+| **Performance de SQL Server**, Query Optimizer, planos de execução, estatísticas, parameter sniffing, Query Store, TempDB, paralelismo, Columnstore, Wait Stats | `references/sql/03-sql-server-high-performance.md` |
+| **Business Intelligence / DW**, Star Schema, definição de grão, tipos de fato, dimensões conformadas, SCD (Tipos 0–6), Bridge Tables, ETL/ELT idempotente | `references/bi/04-bi-e-data-warehousing.md` |
+| **Tabular Modeling (SSAS / Power BI)**, motor VertiPaq, compressão, relacionamentos 1:*, Expanded Tables, DAX (FE vs SE), Calculation Groups, Refresh Incremental, RLS/OLS | `references/bi/05-tabular-ssas-vertipaq-dax.md` |
+| **PostgreSQL** (MVCC, bloat, autovacuum, WAL, GIN/BRIN, `lock_timeout`) ou **MariaDB/MySQL** (InnoDB, PK clustered, MDL, online DDL, Galera) | `references/sgbds/06-postgresql-e-mariadb-internals.md` |
+| **Zero-Downtime Migrations (Expand & Contract)**, Matriz de Impacto, **Segurança/LGPD**, Backup/DR (RPO/RTO/PITR) e **Triagem de Incidentes** | `references/operacoes/07-zero-downtime-seguranca-runbooks.md` |
+| Arquitetura de dados, replicação, particionamento, consistência, isolamento, WAL, B-Tree/LSM e trade-offs distribuídos | `references/arquitetura/08-arquitetura-internals-distribuidos.md` |
+| Índices, planos de execução, seletividade, SARGability, paginação, estatísticas e tuning de SQL em várias engines | `references/sql/09-sql-performance-indexacao.md` |
+| SQL antipatterns, revisão de queries, transações, concorrência, NULL, idempotência e segurança de consultas | `references/sql/10-sql-antipatterns-e-code-review.md` |
+| DBRE, SLO/SLI, capacidade, observabilidade, pooling, continuidade, runbooks e melhoria operacional | `references/operacoes/11-dbre-confiabilidade-capacidade.md` |
+| Bibliografia, documentação oficial, cursos e fontes para aprofundamento contínuo | `references/fontes/12-bibliografia-e-fontes.md` |
 
-> **Regra de combinação:** Em demandas que cruzam domínios (ex.: uma mudança de tabela no SQL Server que alimenta um modelo Tabular no SSAS), carregue **todos** os arquivos afetados (ex.: `01`, `03`, `05`, `07`, `09` e `11`). Não carregue todos os manuais sem necessidade; use `12` para localizar fontes primárias.
+> **Regra de combinação:** Em demandas que cruzam domínios (ex.: uma mudança SQL Server que alimenta um modelo Tabular), carregue todos os arquivos afetados (ex.: `modelagem/01`, `sql/03`, `bi/05`, `operations/07` e `sql/09`). Não carregue todos os manuais sem necessidade; consulte `fontes/12` quando precisar aprofundar ou validar afirmações.
 
 ---
 

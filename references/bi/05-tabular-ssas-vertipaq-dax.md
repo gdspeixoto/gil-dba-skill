@@ -1,4 +1,4 @@
-# 05 — Tabular Modeling em SSAS & Power BI (Marco Russo & Alberto Ferrari)
+# 05 — Modelagem Tabular, SSAS e Power BI
 
 Este manual consolida a engenharia de **Modelagem Tabular** baseada em ***Tabular Modeling in Microsoft SQL Server Analysis Services* (Marco Russo & Alberto Ferrari)** — cobrindo o motor **VertiPaq**, relacionamentos, *Expanded Tables*, **DAX de alta performance**, particionamento e segurança (**RLS/OLS**).
 

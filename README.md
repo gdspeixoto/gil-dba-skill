@@ -1,4 +1,8 @@
-<h1 align="center">Gil DBA Skill</h1>
+<p align="center">
+  <img src="docs/assets/gil-banner.jpg" alt="Gil, mascote da skill, um mago de dados com um livro técnico aberto" width="100%">
+</p>
+
+<h1 align="center">🗄️ Gil DBA Skill</h1>
 
 <p align="center">
   <strong>Engenharia de bancos de dados para agentes de IA — com evidências, contexto da engine e segurança de produção.</strong>
@@ -12,7 +16,7 @@
 
 **Gil DBA Skill** é uma base de conhecimento progressiva para agentes que projetam, escrevem, revisam e diagnosticam SQL. Cobre bancos relacionais, desempenho, BI, segurança e confiabilidade — sem tratar engines diferentes como se fossem iguais.
 
-> **Em resumo:** evidência antes de prescrição; versão antes de sintaxe; impacto e rollback antes de mudança.
+> 🧭 **Em resumo:** evidência antes de prescrição; versão antes de sintaxe; impacto e rollback antes de mudança.
 
 | Comece por | |
 | --- | --- |
@@ -20,7 +24,7 @@
 | [Cobertura](#base-de-conhecimento) | [Segurança](#segurança-e-limitações) |
 | [Contribuir](CONTRIBUTING.md) | [Reportar vulnerabilidade](SECURITY.md) |
 
-## Por que usar
+## ✨ Por que usar
 
 | Necessidade | Como a skill orienta o agente |
 | --- | --- |
@@ -30,7 +34,7 @@
 | Operar dados com confiabilidade | Inclui SLOs, capacidade, pooling, backup/restore, DR, segurança e resposta a incidentes. |
 | Trabalhar em mais de uma engine | Direciona a referências específicas para T-SQL, SQL Server, PostgreSQL, MariaDB/MySQL e SSAS/Power BI. |
 
-## Instalação
+## 📦 Instalação
 
 ### Claude Code, Codex, Cursor, OpenCode e outros agentes
 
@@ -86,7 +90,7 @@ npx skills list
 
 Para uma instalação manual baseada em clone, entre no repositório e execute `git pull`; para uma cópia local, substitua a pasta pelos arquivos da versão desejada. A remoção deve seguir o mecanismo do provedor para não apagar arquivos de projeto compartilhados.
 
-## Experimente
+## 🧪 Experimente
 
 Após instalar, inicie ou recarregue a sessão do agente. Peça a tarefa com engine, versão e evidências disponíveis:
 
@@ -98,7 +102,7 @@ Após instalar, inicie ou recarregue a sessão do agente. Peça a tarefa com eng
 
 > “Investigue a latência alta sem alterar o banco. Diferencie tempo no pool, espera por lock, CPU e I/O.”
 
-## Como funciona
+## ⚙️ Como funciona
 
 O `SKILL.md` funciona como índice curto. O agente deve carregar apenas as referências relevantes para a tarefa, evitando gastar contexto com domínios que não se aplicam.
 
@@ -112,24 +116,69 @@ flowchart LR
 
 O resultado deve deixar claros engine/versão, evidências, lacunas, risco, proposta, validação e rollback. A skill orienta o agente; não executa comandos nem conecta a bancos por conta própria.
 
-## Base de conhecimento
+## 📚 Base de conhecimento
 
 | Referência | Assuntos |
 | --- | --- |
-| [`01 — Modelagem OLTP`](references/01-relacionamentos-e-modelagem.md) | Relacionamentos, integridade, cardinalidade, chaves e herança |
-| [`02 — T-SQL`](references/02-tsql-fundamentos-itzik.md) | Semântica SQL, `NULL`, conjuntos, funções de janela, CTEs e T-SQL |
-| [`03 — SQL Server`](references/03-sql-server-high-performance.md) | Planos, estatísticas, Query Store, waits, memória, TempDB e paralelismo |
-| [`04 — BI e Data Warehouse`](references/04-bi-e-data-warehousing.md) | Modelagem dimensional, fatos, dimensões, SCD e ETL/ELT |
-| [`05 — SSAS e Power BI`](references/05-tabular-ssas-vertipaq-dax.md) | Tabular, VertiPaq, DAX, refresh e segurança semântica |
-| [`06 — PostgreSQL e MySQL/MariaDB`](references/06-postgresql-e-mariadb-internals.md) | MVCC, vacuum, WAL, InnoDB, locks, índices e DDL |
-| [`07 — Segurança, migrations e DR`](references/07-zero-downtime-seguranca-runbooks.md) | Expand & Contract, LGPD, RPO/RTO, backup e incidentes |
-| [`08 — Arquitetura e internals`](references/08-arquitetura-internals-distribuidos.md) | B-Tree/LSM, transações, consistência, replicação e particionamento |
-| [`09 — Performance e indexação`](references/09-sql-performance-indexacao.md) | Planos, estatísticas, índices e protocolo de tuning |
-| [`10 — SQL e code review`](references/10-sql-antipatterns-e-code-review.md) | Antipatterns, concorrência, idempotência e revisão |
-| [`11 — DBRE e confiabilidade`](references/11-dbre-confiabilidade-capacidade.md) | SLI/SLO, observabilidade, pooling, capacidade e HA/DR |
-| [`12 — Bibliografia e fontes`](references/12-bibliografia-e-fontes.md) | Livros, documentação oficial e trilha de aprendizado |
+| [`01 — Modelagem OLTP`](references/modelagem/01-relacionamentos-e-modelagem.md) | Relacionamentos, integridade, cardinalidade, chaves e herança |
+| [`02 — T-SQL`](references/sql/02-tsql-fundamentos-itzik.md) | Semântica SQL, `NULL`, conjuntos, funções de janela, CTEs e T-SQL |
+| [`03 — SQL Server`](references/sql/03-sql-server-high-performance.md) | Planos, estatísticas, Query Store, waits, memória, TempDB e paralelismo |
+| [`04 — BI e Data Warehouse`](references/bi/04-bi-e-data-warehousing.md) | Arquitetura de BI, modelagem dimensional, fatos, dimensões, SCD e ETL/ELT |
+| [`05 — SSAS e Power BI`](references/bi/05-tabular-ssas-vertipaq-dax.md) | Tabular, VertiPaq, DAX, refresh e segurança semântica |
+| [`06 — PostgreSQL e MySQL/MariaDB`](references/sgbds/06-postgresql-e-mariadb-internals.md) | MVCC, vacuum, WAL, InnoDB, locks, índices e DDL |
+| [`07 — Segurança, migrations e DR`](references/operacoes/07-zero-downtime-seguranca-runbooks.md) | Expand & Contract, LGPD, RPO/RTO, backup e incidentes |
+| [`08 — Arquitetura e internals`](references/arquitetura/08-arquitetura-internals-distribuidos.md) | B-Tree/LSM, transações, consistência, replicação e particionamento |
+| [`09 — Performance e indexação`](references/sql/09-sql-performance-indexacao.md) | Planos, estatísticas, índices e protocolo de tuning |
+| [`10 — SQL e code review`](references/sql/10-sql-antipatterns-e-code-review.md) | Antipatterns, concorrência, idempotência e revisão |
+| [`11 — DBRE e confiabilidade`](references/operacoes/11-dbre-confiabilidade-capacidade.md) | SLI/SLO, observabilidade, pooling, capacidade e HA/DR |
+| [`12 — Bibliografia e fontes`](references/fontes/12-bibliografia-e-fontes.md) | Livros, documentação oficial e trilha de aprendizado |
 
-## Contrato operacional
+### 🗂️ Estrutura dos manuais
+
+```text
+references/
+├── arquitetura/    # internals e sistemas distribuídos
+├── bi/             # DW, BI, SSAS e Power BI
+├── fontes/         # bibliografia e fontes primárias
+├── modelagem/      # modelagem relacional e OLTP
+├── operacoes/      # DBRE, segurança, migrations, DR e incidentes
+├── sgbds/          # internals específicos dos bancos
+└── sql/            # T-SQL, tuning e revisão de SQL
+```
+
+## 📖 Das fontes aos manuais
+
+Os livros orientam a elaboração dos manuais, mas a skill não é um fine-tuning do modelo nem um leitor automático de PDFs. O agente recebe os Markdown instalados: **conceitos são sintetizados em regras de decisão, checklists, cautelas por engine e critérios de validação**, carregados sob demanda. Os PDFs enviados localmente não são distribuídos neste repositório.
+
+| Fonte fornecida | Conceitos incorporados | Manuais relacionados |
+| --- | --- | --- |
+| Martin Kleppmann — *Designing Data-Intensive Applications* | Confiabilidade, percentis e carga, evolução de schema, replicação, lag, consistência e particionamento | [`arquitetura/08`](references/arquitetura/08-arquitetura-internals-distribuidos.md), [`operacoes/07`](references/operacoes/07-zero-downtime-seguranca-runbooks.md), [`operacoes/11`](references/operacoes/11-dbre-confiabilidade-capacidade.md) |
+| Alex Petrov — *Database Internals* | Páginas, buffer/cache, B-Tree e LSM, WAL, recuperação e controle de concorrência | [`arquitetura/08`](references/arquitetura/08-arquitetura-internals-distribuidos.md), [`sql/09`](references/sql/09-sql-performance-indexacao.md) |
+| Silberschatz, Korth e Sudarshan — *Database System Concepts*, 6ª edição | Modelo relacional, álgebra/SQL, otimização, transações, serializabilidade e recuperação | [`modelagem/01`](references/modelagem/01-relacionamentos-e-modelagem.md), [`sql/02`](references/sql/02-tsql-fundamentos-itzik.md), [`sql/09`](references/sql/09-sql-performance-indexacao.md) |
+| Celso Barbieri — *BI — Business Intelligence: Modelagem & Tecnologia* (Axcel Books do Brasil, 2001; trecho fornecido) | Cadeia de decisão, fontes operacionais, ODS, ETL, DW/Data Mart, OLAP e qualidade/adoção | [`bi/04`](references/bi/04-bi-e-data-warehousing.md) |
+
+<details>
+<summary>Bibliografia complementar usada como apoio</summary>
+
+- Itzik Ben-Gan — *T-SQL Fundamentals*
+- Markus Winand — *SQL Performance Explained*; **Use The Index, Luke!**
+- Bill Karwin — *SQL Antipatterns*
+- Scott W. Ambler e Pramod J. Sadalage — *Refactoring Databases: Evolutionary Database Design*
+- Henrietta Dombrovskaya, Boris Novikov e Anna Bailliekova — *PostgreSQL Query Optimization*
+- Silvia Botros e Jeremy Tinley — *High Performance MySQL*
+- Benjamin Nevarez — *High Performance SQL Server*
+- Ralph Kimball e Margy Ross — *The Data Warehouse Toolkit*
+- Marco Russo e Alberto Ferrari — *The Definitive Guide to DAX*; *Tabular Modeling in Microsoft SQL Server Analysis Services*
+- Laine Campbell e Charity Majors — *Database Reliability Engineering*
+- Craig S. Mullins — *Database Administration: The Complete Guide to DBA Practices and Procedures*
+
+</details>
+
+Para comandos, limites e garantias, a documentação oficial da versão implantada prevalece sobre livros e artigos.
+
+A bibliografia, documentação oficial e materiais de estudo estão detalhados em [`references/fontes/12-bibliografia-e-fontes.md`](references/fontes/12-bibliografia-e-fontes.md).
+
+## 🛡️ Contrato operacional
 
 Ao revisar SQL, schema ou uma mudança de produção, o agente deve:
 
@@ -141,7 +190,7 @@ Ao revisar SQL, schema ou uma mudança de produção, o agente deve:
 
 **Princípios:** menor privilégio; constraints no banco para invariantes; índice avaliado junto do workload; mudanças retrocompatíveis quando possível; backup considerado recuperável só depois de restore testado.
 
-## Segurança e limitações
+## 🔒 Segurança e limitações
 
 - Trate SQL produzido pelo agente como proposta a revisar — especialmente DDL, DML, hints e manutenção.
 - Não execute operações mutáveis ou destrutivas em produção sem autorização explícita, alvo inequívoco e plano de recuperação.
@@ -151,7 +200,7 @@ Ao revisar SQL, schema ou uma mudança de produção, o agente deve:
 
 Leia [`SECURITY.md`](SECURITY.md) para reportar vulnerabilidades e [`CONTRIBUTING.md`](CONTRIBUTING.md) para propor melhorias.
 
-## Desenvolvimento e contribuição
+## 🤝 Desenvolvimento e contribuição
 
 Issues e pull requests são bem-vindos. Para recomendações de SQL, inclua versão da engine, premissas, risco operacional e como validar. Não adicione PDFs de livros ou trechos extensos protegidos por direitos autorais.
 
@@ -163,7 +212,7 @@ git diff --check
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) e consulte o [guia de contribuição](CONTRIBUTING.md).
 
-## Release e licença
+## 🚀 Release e licença
 
 - **Release atual:** [v2.1.0](https://github.com/gdspeixoto/gil-dba-skill/releases/tag/v2.1.0)
 - **Licença:** [Apache License 2.0](LICENSE)

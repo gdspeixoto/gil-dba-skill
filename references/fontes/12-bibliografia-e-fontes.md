@@ -1,4 +1,4 @@
-# 12 — Bibliografia, Fontes Primárias e Trilha de Aprendizado
+# 12 — Bibliografia e Fontes Primárias
 
 Use esta lista para aprofundar ou validar recomendação. Livros ensinam conceitos e padrões; a documentação oficial da versão implantada determina sintaxe, limites e garantias atuais. Não cite uma fonte como prova sem consultar a seção relevante.
 
@@ -19,6 +19,10 @@ Use esta lista para aprofundar ou validar recomendação. Livros ensinam conceit
 - Henrietta Dombrovskaya, Boris Novikov e Anna Bailliekova, *PostgreSQL Query Optimization* — otimização no PostgreSQL.
 - Silvia Botros e Jeremy Tinley, *High Performance MySQL* — desempenho e operação de MySQL; confira edição/versão frente à plataforma atual.
 - Benjamin Nevarez, *High Performance SQL Server* — otimização e comportamento do SQL Server.
+
+### Business Intelligence
+
+- Celso Barbieri, *BI — Business Intelligence: Modelagem & Tecnologia* (Axcel Books do Brasil, 2001) — conceitos de BI, componentes de uma solução, integração/ETL, ODS, DW/Data Mart e suporte à decisão. O material fornecido para esta skill é um trecho curto, não uma cópia integral do livro.
 
 ### Operações, confiabilidade e BI
 

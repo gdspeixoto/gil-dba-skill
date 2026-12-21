@@ -1,4 +1,4 @@
-# 10 — SQL Antipatterns, Semântica e Code Review
+# 10 — Semântica SQL, Antipatterns e Code Review
 
 Use este checklist para revisar SQL, migrations, ORM-generated SQL e acesso a dados. O objetivo não é impor estilo; é achar riscos de correção, segurança, concorrência, desempenho e manutenção.
 

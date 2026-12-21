@@ -1,4 +1,4 @@
-# 02 — Fundamentos de T-SQL (Princípios de Itzik Ben-Gan)
+# 02 — Fundamentos de T-SQL
 
 Este manual codifica a disciplina de escrita e revisão de T-SQL inspirada em ***T-SQL Fundamentals* (Itzik Ben-Gan)**. O objetivo é garantir queries **matematicamente corretas, baseadas em conjuntos (set-based), livres de bugs de `NULL` e altamente performáticas**.
 

@@ -1,4 +1,4 @@
-# 06 — PostgreSQL & MariaDB / MySQL Internals
+# 06 — Internals de PostgreSQL e MariaDB/MySQL
 
 Este manual garante que **Gil (`gil-dba`)** atue com o mesmo rigor de engenharia interna em **PostgreSQL (13–18)** e **MariaDB (10.6–11.x) / MySQL (8.0–8.4)** — jamais tratando motores distintos como se fossem iguais.
 

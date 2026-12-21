@@ -1,4 +1,4 @@
-# 09 — SQL Performance, Planos e Indexação Multiengine
+# 09 — Performance SQL e Indexação
 
 Este manual define um processo repetível para desempenho de consultas. A meta é explicar o custo observado e testar a menor mudança que resolve o gargalo, preservando semântica e concorrência.
 

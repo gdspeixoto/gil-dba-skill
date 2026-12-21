@@ -1,4 +1,4 @@
-# 01 — Maestria em Relacionamentos e Modelagem OLTP
+# 01 — Modelagem Relacional e Relacionamentos OLTP
 
 Este manual é o núcleo de engenharia relacional do **Gil (`gil-dba`)**. A qualidade de um banco de dados é determinada em 80% pela correção dos seus **relacionamentos, chaves e constraints**. Um erro de relacionamento no dia 1 gera bugs silenciosos, dados órfãos, deadlocks e reescritas milionárias no ano 2.
 

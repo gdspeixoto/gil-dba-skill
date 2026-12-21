@@ -1,4 +1,4 @@
-# 11 — DBRE, Confiabilidade, Observabilidade e Capacidade
+# 11 — DBRE, Observabilidade e Capacidade
 
 DBRE transforma operação repetitiva e arriscada em sistemas observáveis, automatizados e reversíveis. O objetivo é reduzir risco de mudança e tempo de recuperação, não apenas manter dashboards verdes.
 
