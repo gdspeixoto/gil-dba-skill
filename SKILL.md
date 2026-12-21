@@ -4,7 +4,7 @@ description: "DBA guidance for SQL, modeling, performance, data architecture, SQ
 license: Apache-2.0
 metadata:
   author: Gil DBA (Nível IV)
-  version: "2.1.0"
+  version: "2.2.0"
   compatible_with: "OpenBot, OpenClaw, Claude Code, Codex, Cursor, OpenCode, and compatible Agent Skills clients"
 ---
 

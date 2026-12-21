@@ -51,7 +51,7 @@ O conjunto de agentes suportados varia conforme a versão do CLI. Consulte a [ma
 Instale uma versão publicada:
 
 ```bash
-openclaw skills install git:gdspeixoto/gil-dba-skill@v2.1.0
+  openclaw skills install git:gdspeixoto/gil-dba-skill@v2.2.0
 ```
 
 Após instalar, confirme a descoberta com `openclaw skills list` e inicie uma nova sessão se a skill não aparecer imediatamente.
@@ -214,5 +214,5 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) e consulte o [g
 
 ## 🚀 Release e licença
 
-- **Release atual:** [v2.1.0](https://github.com/gdspeixoto/gil-dba-skill/releases/tag/v2.1.0)
+- **Release atual:** [v2.2.0](https://github.com/gdspeixoto/gil-dba-skill/releases/tag/v2.2.0)
 - **Licença:** [Apache License 2.0](LICENSE)
